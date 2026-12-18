@@ -1,5 +1,11 @@
 # Starfall Relics
 
+[![make.fun](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
+[![rank](https://make.fun/badge/best-card-game-20261218-0000/PitayaBox/starfall-relics/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
+[![reward](https://make.fun/badge/best-card-game-20261218-0000/PitayaBox/starfall-relics/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000)
+
+Entered in [Make the best card game on make.fun](https://make.fun/bounty/best-card-game-20261218-0000).
+
 An original, fully offline deckbuilding card duel in a single HTML file.
 Built for the make.fun "Make the best card game" bounty.
 

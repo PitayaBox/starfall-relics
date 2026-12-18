@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starfall Relics — a tiny deckbuilding duel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#070914;color:#f4ead2;overflow:hidden}
+#app{height:100vh;min-height:680px;position:relative;background:
+radial-gradient(900px 500px at 50% -10%,#3b2a6d88,transparent 60%),
+radial-gradient(700px 420px at 85% 15%,#0e5a6b66,transparent 60%),
+radial-gradient(600px 500px at 10% 90%,#6d1f4d55,transparent 60%),
+linear-gradient(#0a0d24,#070914 55%,#120a20)}
+.stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 22%,#fff9,transparent),radial-gradient(1.5px 1.5px at 32% 12%,#fff8,transparent),radial-gradient(2px 2px at 68% 18%,#ffe9a8aa,transparent),radial-gradient(1.5px 1.5px at 88% 30%,#fff8,transparent),radial-gradient(1.5px 1.5px at 52% 8%,#fff7,transparent),radial-gradient(2px 2px at 78% 8%,#fff9,transparent),radial-gradient(1.5px 1.5px at 22% 42%,#fff6,transparent),radial-gradient(1.5px 1.5px at 94% 52%,#fff6,transparent)}
+.moon{position:absolute;right:7%;top:6%;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8dc,#e8d39a 55%,#b99b5e);box-shadow:0 0 70px #ffe9a866}
+header{position:relative;display:flex;justify-content:space-between;align-items:center;padding:18px 34px;z-index:3}
+.logo{font-size:30px;letter-spacing:4px;font-weight:700}.logo span{color:#ffd76a}.sub{font-family:Arial;font-size:12px;letter-spacing:3px;color:#b9b3d9;text-transform:uppercase}
+.pill{font-family:Arial;font-size:13px;border:1px solid #ffffff33;background:#ffffff14;border-radius:999px;padding:8px 14px;backdrop-filter:blur(6px)}
+main{position:relative;z-index:2;display:grid;grid-template-columns:250px 1fr 250px;gap:18px;padding:2px 30px}
+.panel{background:linear-gradient(160deg,#ffffff18,#ffffff08);border:1px solid #ffffff2a;border-radius:20px;padding:16px;backdrop-filter:blur(8px);box-shadow:0 18px 40px #0008}
+.panel h3{margin:0 0 10px;font-family:Arial;font-size:12px;letter-spacing:3px;color:#ffd76a}
+.stat{font-family:Arial;font-size:14px;display:flex;justify-content:space-between;margin:8px 0;color:#e9e2ff}
+.bar{height:14px;background:#0008;border-radius:99px;overflow:hidden;border:1px solid #fff3}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff5d73,#ffb35c);border-radius:99px;transition:width .5s}
+.bar.blue i{background:linear-gradient(90deg,#39c2ff,#7c6cff)}
+.relic{font-family:Arial;font-size:13px;background:#ffd76a18;border:1px solid #ffd76a44;border-radius:12px;padding:9px;margin:8px 0}
+#log{font-family:Arial;font-size:12.5px;line-height:1.55;color:#cfc9ee;height:150px;overflow:hidden}
+.arena{text-align:center;position:relative;min-height:360px}
+.path{display:flex;justify-content:center;gap:10px;align-items:center;font-family:Arial;font-size:12px;color:#b9b3d9;margin-bottom:4px}
+.node{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff4;background:#1a1f45}.node.done{background:#ffd76a;color:#221a00;border-color:#ffd76a}.node.now{border-color:#7ee8fa;box-shadow:0 0 18px #7ee8fa88;color:#fff}
+.enemy{margin:6px auto 0;width:250px;height:235px;position:relative;filter:drop-shadow(0 24px 24px #000a);animation:float 3.2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.enemy .body{position:absolute;inset:28px 38px 18px;border-radius:48% 52% 42% 42%/58% 58% 34% 34%;background:radial-gradient(circle at 50% 28%,#c9b8ff,#6d4bd8 42%,#24104f 78%);border:2px solid #cbbcff88}
+.enemy.boss .body{background:radial-gradient(circle at 50% 25%,#ffe2a8,#e2603c 40%,#4a0f2e 78%);border-color:#ffd76a}
+.enemy.golem .body{border-radius:22px;background:linear-gradient(160deg,#9fb4c8,#43556e 55%,#141d2e);border-color:#bcd6f2}
+.eye{position:absolute;top:105px;width:26px;height:34px;border-radius:50%;background:#fff7c2;box-shadow:0 0 22px #ffe36a}.eye.l{left:88px}.eye.r{right:88px}
+.mouth{position:absolute;left:50%;top:158px;width:54px;height:26px;transform:translateX(-50%);border-bottom:5px solid #ffe9a8;border-radius:50%}
+.horn{position:absolute;top:8px;width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-bottom:58px solid #d9c8ff}.horn.l{left:52px;transform:rotate(-22deg)}.horn.r{right:52px;transform:rotate(22deg)}
+.wing{position:absolute;top:82px;width:92px;height:120px;background:linear-gradient(140deg,#8f6cffcc,#24104f);clip-path:polygon(100% 0,0 42%,55% 58%,8% 100%,100% 78%)}.wing.l{left:-38px;transform:scaleX(-1)}.wing.r{right:-38px}
+.ename{font-size:34px;margin:2px}.intent{font-family:Arial;display:inline-block;background:#ff5d7322;border:1px solid #ff5d7388;color:#ffd7dd;border-radius:999px;padding:7px 14px;font-size:14px}
+.ehp{width:420px;max-width:90%;margin:12px auto}
+.hero{position:absolute;left:8%;bottom:8px;text-align:center;font-family:Arial;font-size:13px;color:#dcd6ff}
+.hero .orb{width:74px;height:74px;margin:auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#7ee8fa 38%,#3157c9 75%);box-shadow:0 0 34px #7ee8fa77;border:2px solid #dffaff}
+#hand{position:relative;z-index:3;display:flex;justify-content:center;align-items:flex-end;gap:14px;padding:8px 20px 18px;min-height:238px}
+.card{width:168px;height:228px;border-radius:18px;padding:13px;cursor:pointer;position:relative;transition:.22s;transform-origin:50% 100%;border:2px solid #ffffff55;box-shadow:0 18px 34px #000b;color:#fff;font-family:Arial}
+.card:hover{transform:translateY(-24px) rotate(0deg)!important;z-index:5}
+.card.atk{background:linear-gradient(165deg,#ff8a5c,#c72c4e 55%,#57102e)}
+.card.skl{background:linear-gradient(165deg,#38c6d9,#2764c9 55%,#16265e)}
+.card.pow{background:linear-gradient(165deg,#c58cff,#6d3bd1 55%,#2a1052)}
+.card.heal{background:linear-gradient(165deg,#7ee2a8,#1f9d74 55%,#0c4a3a)}
+.card.disabled{filter:grayscale(.75) brightness(.65);cursor:not-allowed}
+.cost{position:absolute;top:-12px;left:-12px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c9,#ffb52e);color:#4a2c00;display:grid;place-items:center;font-weight:900;font-size:19px;border:2px solid #fff3;box-shadow:0 6px 16px #0008}
+.art{height:88px;border-radius:13px;background:radial-gradient(circle at 50% 35%,#ffffffcc,transparent 42%),linear-gradient(150deg,#ffffff44,#00000055);display:grid;place-items:center;font-size:54px;text-shadow:0 8px 18px #0009;margin-bottom:9px}
+.cname{font-family:Georgia;font-size:19px;font-weight:700;text-align:center}.ctype{text-align:center;font-size:10px;letter-spacing:3px;opacity:.85;margin:3px}.ctext{font-size:13px;line-height:1.42;text-align:center}
+.controls{position:absolute;right:34px;bottom:26px;z-index:6;text-align:center}
+button{font-family:Arial;font-weight:800;letter-spacing:1px;border:0;border-radius:999px;padding:15px 26px;background:linear-gradient(90deg,#ffd76a,#ff9a3c);color:#3a2200;cursor:pointer;box-shadow:0 12px 26px #0009;font-size:15px}
+button:hover{filter:brightness(1.08)} .energy{font-family:Arial;margin-bottom:10px;font-size:15px}.gem{display:inline-block;width:20px;height:20px;margin:2px;background:linear-gradient(145deg,#aef3ff,#2e9bff);clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%)}.gem.off{opacity:.18}
+.overlay{position:absolute;inset:0;z-index:20;display:none;place-items:center;background:#05060fd9;backdrop-filter:blur(5px)}
+.overlay.show{display:grid}.modal{text-align:center;max-width:920px;padding:34px}.modal h1{font-size:58px;margin:0 0 8px}.modal p{font-family:Arial;color:#d9d3f5;line-height:1.6}
+.rewards{display:flex;gap:18px;justify-content:center;margin:24px}.rewards .card{transform:none!important}
+.dmg{position:absolute;z-index:15;font-family:Arial;font-weight:900;font-size:38px;color:#ffe36a;text-shadow:0 3px 0 #a33,0 8px 18px #000;animation:rise 1s forwards;pointer-events:none}
+@keyframes rise{to{transform:translateY(-74px);opacity:0}}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(max-width:1050px){main{grid-template-columns:200px 1fr 200px}.card{width:140px;height:205px}}
+</style></head><body>
+<div id="app"><div class="stars"></div><div class="moon"></div>
+<header><div><div class="logo">STARFALL <span>RELICS</span></div><div class="sub">a tiny deckbuilding duel · fully offline</div></div>
+<div class="pill" id="turnPill">Act I · Turn 1</div><div class="pill">Deck <b id="deckN">10</b> · Discard <b id="discN">0</b></div></header>
+<main>
+<section class="panel"><h3>THE STARBOUND</h3><div class="stat"><span>Health</span><b id="phpT"></b></div><div class="bar"><i id="phpB"></i></div>
+<div class="stat"><span>Block</span><b id="blockT">0</b></div><div class="stat"><span>Strength</span><b id="strT">0</b></div><div class="stat"><span>Stars</span><b id="starT">0</b></div>
+<h3 style="margin-top:18px">RELICS</h3><div id="relics"></div></section>
+<section class="arena"><div class="path" id="path"></div>
+<div class="enemy" id="enemy"><div class="wing l"></div><div class="wing r"></div><div class="horn l"></div><div class="horn r"></div><div class="body"></div><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>
+<div class="ename" id="ename"></div><div class="intent" id="intent"></div>
+<div class="ehp"><div class="stat"><span id="ehpT"></span><span id="estatus"></span></div><div class="bar blue"><i id="ehpB"></i></div></div>
+<div class="hero"><div class="orb"></div>YOU<br><span id="heroHp"></span></div></section>
+<aside class="panel"><h3>DUEL LOG</h3><div id="log"></div><h3 style="margin-top:14px">HOW TO PLAY</h3>
+<div style="font-family:Arial;font-size:13px;line-height:1.55;color:#d9d3f5">Spend ◆ energy on cards. Read the enemy intent, block big hits, stack Burn &amp; Frost, then claim a new card after every victory. Survive all three guardians.</div></aside>
+</main>
+<div id="hand"></div>
+<div class="controls"><div class="energy" id="energy"></div><button id="endBtn">END TURN →</button></div>
+<div class="overlay" id="overlay"><div class="modal"><h1 id="ovTitle"></h1><p id="ovText"></p><div class="rewards" id="rewards"></div><button id="ovBtn"></button></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const CARDS={
+ strike:{name:'Star Strike',type:'ATTACK',cls:'atk',cost:1,art:'✦',text:'Deal 7 damage.',fn:s=>hit(7+s.str)},
+ heavy:{name:'Cometfall',type:'ATTACK',cls:'atk',cost:2,art:'☄',text:'Deal 15 damage. Gain 1 Star.',fn:s=>{hit(15+s.str);s.stars++}},
+ guard:{name:'Aegis Veil',type:'SKILL',cls:'skl',cost:1,art:'◇',text:'Gain 9 Block.',fn:s=>s.block+=9},
+ ember:{name:'Ember Sigil',type:'ATTACK',cls:'atk',cost:1,art:'♨',text:'Deal 4. Apply 3 Burn.',fn:s=>{hit(4+s.str);s.burn+=3}},
+ frost:{name:'Winter Word',type:'SKILL',cls:'skl',cost:1,art:'❄',text:'Apply 2 Frost. Draw 1.',fn:s=>{s.frost+=2;draw(1)}},
+ mend:{name:'Moon Mend',type:'SKILL',cls:'heal',cost:1,art:'☾',text:'Heal 7 HP.',fn:s=>s.php=Math.min(s.pmax,s.php+7)},
+ nova:{name:'Nova Bloom',type:'ATTACK',cls:'pow',cost:2,art:'✺',text:'Deal 6 + 3 per Star. Spend Stars.',fn:s=>{hit(6+3*s.stars+s.str);s.stars=0}},
+ rally:{name:'Battle Hymn',type:'POWER',cls:'pow',cost:1,art:'♬',text:'Gain 2 Strength.',fn:s=>s.str+=2},
+ surge:{name:'Star Surge',type:'SKILL',cls:'pow',cost:0,art:'⚡',text:'Gain 1 energy. Draw 1.',fn:s=>{s.energy++;draw(1)}},
+ pierce:{name:'Void Lance',type:'ATTACK',cls:'atk',cost:1,art:'†',text:'Deal 9. Ignore Block.',fn:s=>hit(9+s.str,true)},
+};
+const FOES=[
+ {name:'Vex, the Void Wisp',hp:46,cls:'',moves:[['attack',8],['attack',11],['buff',0],['attack',13]]},
+ {name:'Obsidian Golem',hp:72,cls:'golem',moves:[['attack',12],['guard',14],['attack',17],['attack',10]]},
+ {name:'Aurelion, Starfall Dragon',hp:105,cls:'boss',moves:[['attack',15],['attack',20],['buff',0],['attack',24],['guard',18]]}];
+let S;
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function newGame(){S={php:62,pmax:62,block:0,str:0,stars:0,energy:3,turn:1,act:0,deck:shuffle(['strike','strike','strike','strike','guard','guard','guard','ember','frost','mend']),hand:[],discard:[],relics:['☀ Dawn Charm — heal 4 after each victory'],burn:0,frost:0,eblock:0,move:0};startFoe();log('The first guardian stirs beneath a falling star.');}
+function startFoe(){const f=FOES[S.act];S.ehp=f.hp;S.emax=f.hp;S.eblock=0;S.burn=0;S.frost=0;S.move=0;S.turn=1;S.block=0;S.energy=3;S.discard.push(...S.hand);S.hand=[];draw(5);render()}
+function draw(n){for(let i=0;i<n;i++){if(!S.deck.length){S.deck=shuffle(S.discard);S.discard=[]}if(S.deck.length&&S.hand.length<8)S.hand.push(S.deck.pop())}}
+function log(t){$('log').innerHTML='› '+t+'<br>'+$('log').innerHTML}
+function floatText(t,color){const d=document.createElement('div');d.className='dmg';d.textContent=t;if(color)d.style.color=color;d.style.left=(46+Math.random()*10)+'%';d.style.top='30%';$('app').appendChild(d);setTimeout(()=>d.remove(),1000)}
+function hit(n,pierce){let dealt=n;if(!pierce&&S.eblock>0){const b=Math.min(S.eblock,n);S.eblock-=b;dealt-=b}S.ehp-=dealt;floatText('-'+dealt);$('enemy').classList.remove('shake');void $('enemy').offsetWidth;$('enemy').classList.add('shake');log('You deal '+dealt+' damage.')}
+function cardEl(key,i,onclick){const c=CARDS[key],d=document.createElement('div');d.className='card '+c.cls+(onclick&&S.energy<c.cost?' disabled':'');d.style.transform=`rotate(${(i-(S.hand.length-1)/2)*3}deg) translateY(${Math.abs(i-(S.hand.length-1)/2)*7}px)`;
+d.innerHTML=`<div class="cost">${c.cost}</div><div class="art">${c.art}</div><div class="cname">${c.name}</div><div class="ctype">${c.type}</div><div class="ctext">${c.text}</div>`;
+if(onclick)d.onclick=()=>play(i);return d}
+function play(i){const key=S.hand[i],c=CARDS[key];if(S.energy<c.cost)return;S.energy-=c.cost;S.hand.splice(i,1);S.discard.push(key);c.fn(S);if(S.ehp<=0)return victory();render()}
+function intent(){const m=FOES[S.act].moves[S.move%FOES[S.act].moves.length];let v=m[1];if(m[0]=='attack')v=Math.max(0,v-S.frost);return m[0]=='attack'?`⚔ Intent: attack for ${v}`:m[0]=='guard'?`◇ Intent: gain ${v} Block`:'✺ Intent: gathering power (+3 damage)'}
+function endTurn(){S.discard.push(...S.hand);S.hand=[];
+ if(S.burn>0){S.ehp-=S.burn;floatText('Burn -'+S.burn,'#ffb35c');log('Burn deals '+S.burn+'.');S.burn=Math.max(0,S.burn-1);if(S.ehp<=0)return victory()}
+ const m=FOES[S.act].moves[S.move%FOES[S.act].moves.length];S.move++;
+ if(m[0]=='attack'){let v=Math.max(0,m[1]+(S.buff||0)-S.frost);S.buff=0;const blocked=Math.min(S.block,v);S.block-=blocked;v-=blocked;S.php-=v;floatText(v?'-'+v+' HP':'Blocked!',v?'#ff8fa0':'#aef3ff');log(FOES[S.act].name+' attacks; you lose '+v+' HP.')}
+ else if(m[0]=='guard'){S.eblock+=m[1];log(FOES[S.act].name+' gains '+m[1]+' Block.')}
+ else{S.buff=(S.buff||0)+3;log(FOES[S.act].name+' gathers power.')}
+ S.frost=Math.max(0,S.frost-1);
+ if(S.php<=0)return gameOver(false);
+ S.turn++;S.block=0;S.energy=3;draw(5);render()}
+function victory(){log(FOES[S.act].name+' shatters into starlight!');
+ if(S.act>=2)return gameOver(true);
+ S.php=Math.min(S.pmax,S.php+4);
+ const pool=shuffle(['heavy','nova','rally','surge','pierce','ember','frost','mend']).slice(0,3);
+ $('ovTitle').textContent='Victory — choose a relic card';$('ovText').textContent='Dawn Charm restores 4 HP. Add one card to your deck for the next guardian.';
+ $('rewards').innerHTML='';pool.forEach((k,i)=>{const el=cardEl(k,i,false);el.onclick=()=>{S.deck.push(k);S.act++;$('overlay').classList.remove('show');startFoe();log('You claim '+CARDS[k].name+'.')};$('rewards').appendChild(el)});
+ $('ovBtn').style.display='none';$('overlay').classList.add('show');render()}
+function gameOver(win){$('ovTitle').textContent=win?'✦ The Starfall is yours':'The stars go dark';$('ovText').textContent=win?'All three guardians defeated. Your deck, relics and nerve held — a complete run in one tiny offline file.':'You fell on Act '+(S.act+1)+'. Shuffle up and try a different build.';
+ $('rewards').innerHTML='';const b=$('ovBtn');b.style.display='';b.textContent='PLAY AGAIN';b.onclick=()=>{$('overlay').classList.remove('show');newGame()};$('overlay').classList.add('show');render()}
+function render(){const f=FOES[S.act];
+ $('phpT').textContent=S.php+' / '+S.pmax;$('phpB').style.width=Math.max(0,S.php/S.pmax*100)+'%';
+ $('blockT').textContent=S.block;$('strT').textContent=S.str;$('starT').textContent='✦'.repeat(S.stars)||'0';
+ $('deckN').textContent=S.deck.length;$('discN').textContent=S.discard.length;
+ $('turnPill').textContent='Act '+'I II III'.split(' ')[S.act]+' · Turn '+S.turn;
+ $('ename').textContent=f.name;$('enemy').className='enemy '+f.cls;$('intent').textContent=intent();
+ $('ehpT').textContent='HP '+Math.max(0,S.ehp)+' / '+S.emax;$('ehpB').style.width=Math.max(0,S.ehp/S.emax*100)+'%';
+ $('estatus').textContent=[S.eblock?'◇ '+S.eblock:'',S.burn?'♨ Burn '+S.burn:'',S.frost?'❄ Frost '+S.frost:''].filter(Boolean).join('  ');
+ $('heroHp').textContent='HP '+S.php+(S.block?' · ◇ '+S.block:'');
+ $('relics').innerHTML=S.relics.map(r=>'<div class="relic">'+r+'</div>').join('');
+ $('path').innerHTML=FOES.map((x,i)=>`<span class="node ${i<S.act?'done':i==S.act?'now':''}">${i<S.act?'✓':i+1}</span>${i<2?'<span>— — —</span>':''}`).join('');
+ $('energy').innerHTML='Energy '+Array.from({length:Math.max(3,S.energy)},(_,i)=>`<span class="gem ${i<S.energy?'':'off'}"></span>`).join('');
+ const h=$('hand');h.innerHTML='';S.hand.forEach((k,i)=>h.appendChild(cardEl(k,i,true)))}
+$('endBtn').onclick=endTurn;
+newGame();
+/* Screenshot / demo scenes: ?scene=reward | boss | victory */
+const scene=new URLSearchParams(location.search).get('scene');
+if(scene=='boss'){S.act=2;S.php=48;S.block=9;S.str=2;S.stars=2;S.hand=['nova','heavy','guard','ember','surge'];S.deck=['strike','frost','mend'];startFoe();S.ehp=67;S.burn=3;S.frost=2;S.hand=['nova','heavy','guard','ember','surge'];S.php=48;S.block=9;S.str=2;S.stars=2;log('Nova Bloom is charged with 2 Stars.');render()}
+if(scene=='reward'){S.ehp=0;victory()}
+if(scene=='victory'){S.act=2;gameOver(true)}
+</script></body></html>
